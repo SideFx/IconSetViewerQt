@@ -93,7 +93,7 @@ void MainWindow::createLayout() {
     m_treeView->header()->hide();
     QFont f = m_font;
     f.setWeight(QFont::Light);
-    f.setPointSize(15);
+    f.setPointSize(DEF_POINTSIZE);
     m_treeView->setFont(f);
     m_treeView->setSelectionMode(QAbstractItemView::SingleSelection);
     m_treeView->setSelectionBehavior(QAbstractItemView::SelectRows);

@@ -3,7 +3,7 @@
 // Purpose:     Details/Empty sheet
 // Author:      Jan Buchholz
 // Created:     2026-12-05
-// Changed:     2026-12-05
+// Changed:     2026-12-07
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -22,6 +22,7 @@
 #include <QFile>
 #include "models/treeviewmodel.h"
 #include "dialogs.h"
+#include "constants.h"
 
 class EmptySheet : public QWidget {
     Q_OBJECT
@@ -106,7 +107,7 @@ private:
         setAutoFillBackground(true);
         m_tagModel = new QStringListModel(this);
         m_font.setWeight(QFont::Light);
-        m_font.setPointSize(15);
+        m_font.setPointSize(DEF_POINTSIZE);
         auto* layout = new QVBoxLayout(this);
         m_svgDisplay = new QSvgWidget(this);
         m_svgDisplay->setMinimumSize(128, 128);

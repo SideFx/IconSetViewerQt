@@ -27,3 +27,8 @@ int constexpr DEF_ICONS_PER_ROW = 10;
 
 int constexpr DEF_MESSAGE_DURATION = 5000;
 
+#if defined(Q_OS_MACOS)
+int constexpr DEF_POINTSIZE = 15;
+#else
+int constexpr DEF_POINTSIZE = 12;
+#endif
