@@ -1,0 +1,18 @@
+<RCC>
+    <qresource prefix="/tb">
+        <file>assets/TB_Collapse.svg</file>
+        <file>assets/TB_Expand.svg</file>
+        <file>assets/TB_Open.svg</file>
+        <file>assets/TB_Save.svg</file>
+        <file>assets/TB_Settings.svg</file>
+        <file>assets/TB_Copy.svg</file>
+    </qresource>
+    <qresource prefix="/font">
+        <file>assets/Akt.ttf</file>
+        <file>assets/Asap.ttf</file>
+    </qresource>
+    <qresource prefix="/bitmap">
+        <file>assets/logo.png</file>
+        <file>assets/logo2x.png</file>
+    </qresource>
+</RCC>
