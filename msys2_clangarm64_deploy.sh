@@ -16,7 +16,7 @@ mkdir -p "$DEPLOY"
 echo "Copy EXE..."
 cp "$APP" "$DEPLOY/"
 echo "Copy DLL..."
-cp jbembyapi.dll "$DEPLOY/"
+cp libiconset.dll "$DEPLOY/"
 
 echo "Qt Deployment..."
 windeployqt6 --release "$APP" --dir "$DEPLOY"
