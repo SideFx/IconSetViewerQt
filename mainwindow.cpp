@@ -230,29 +230,18 @@ void MainWindow::onSelectionChanged(const QModelIndex& current, const QModelInde
 }
 
 void MainWindow::onItemSelected(const QModelIndex& index) {
-    QVariant var = index.data(Qt::UserRole);
-    if (var.isValid() && var.canConvert<Icon>()) {
-        Icon clickedIcon = var.value<Icon>();
-        m_detailsSheet->setData(&clickedIcon);
-        m_sheets->setCurrentWidget(m_detailsSheet);
-    }
+    selectItem(index);
 }
 
 void MainWindow::onSave() {
-    QWidget* tmp = m_sheets->currentWidget();
-    if (tmp == m_detailsSheet) {
-        if (m_detailsSheet->saveIcon()) {
-            m_statusBar->showMessage("\tIcon saved.", DEF_MESSAGE_DURATION);
-        }
+    if (m_detailsSheet->saveIcon()) {
+        m_statusBar->showMessage("\tIcon saved.", DEF_MESSAGE_DURATION);
     }
 }
 
 void MainWindow::onCopy() {
-    QWidget* tmp = m_sheets->currentWidget();
-    if (tmp == m_detailsSheet) {
-        if (m_detailsSheet->copyIcon()) {
-            m_statusBar->showMessage("\tIcon data copied to clipboard.", DEF_MESSAGE_DURATION);
-        }
+    if (m_detailsSheet->copyIcon()) {
+        m_statusBar->showMessage("\tIcon data copied to clipboard.", DEF_MESSAGE_DURATION);
     }
 }
 
@@ -341,6 +330,14 @@ void MainWindow::closeEvent(QCloseEvent *e) {
     e->accept();
 }
 
+void MainWindow::selectItem(const QModelIndex& index) {
+    QVariant var = index.data(Qt::UserRole);
+    if (var.isValid() && var.canConvert<Icon>()) {
+        Icon icon = var.value<Icon>();
+        m_detailsSheet->setData(&icon);
+    }
+}
+
 void MainWindow::loadIconsForItem(const QModelIndex &sourceIndex) {
     m_lblType->clear();
     m_lblNumber->clear();
@@ -354,4 +351,9 @@ void MainWindow::loadIconsForItem(const QModelIndex &sourceIndex) {
     m_lblSets->setText(QString::number(node->sets.size()));
     m_tableModel->updateData(set);
     m_tableView->resizeRowsToContents();
+    QModelIndex idx = m_tableModel->index(0, 0, m_tableView->rootIndex());
+    if (idx.isValid()) {
+        m_tableView->selectionModel()->select(idx, QItemSelectionModel::ClearAndSelect);
+        selectItem(idx);
+    }
 }

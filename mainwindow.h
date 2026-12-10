@@ -49,6 +49,7 @@ private:
     void loadSettings();
     void setFirstRow();
     bool checkStatus();
+    void selectItem(const QModelIndex& index);
 
     QString m_lastFolder;
     QString m_fileName;
