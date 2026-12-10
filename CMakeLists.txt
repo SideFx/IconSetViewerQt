@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.19)
+cmake_minimum_required(VERSION 3.25)
 
 set(PROJECT_NAME "IconSetViewerQt")
 project(${PROJECT_NAME} LANGUAGES CXX)
@@ -75,7 +75,7 @@ install(TARGETS ${PROJECT_NAME}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-if(WIN32)
+if(WIN32 OR LINUX)
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${LIBICONSET_LIB}

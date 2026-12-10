@@ -3,7 +3,7 @@
 // Purpose:     Model for treeview
 // Author:      Jan Buchholz
 // Created:     2026-12-02
-// Last update: 2026-12-06
+// Last update: 2026-12-10
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -18,7 +18,7 @@ struct Icon {
     int width = 0;
     QByteArray data;
 };
-Q_DECLARE_METATYPE(Icon);
+Q_DECLARE_METATYPE(Icon)
 
 class TreeViewModel : public QAbstractItemModel {
     Q_OBJECT
@@ -61,9 +61,10 @@ public:
     int columnCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    Node* itemAt(const QModelIndex& index = QModelIndex()) const;
+    SetNode* itemAt(const QModelIndex& index = QModelIndex()) const;
     const std::vector<TreeViewModel::SetNode*>* rootNodes() const;
     const TreeViewModel::SetData* iconSetData(const Node* node) const;
+    int rowCountAbs() const;
     void clearModel();
 
 private:
@@ -71,5 +72,6 @@ private:
     void deleteNodeRecursively(Node* node);
     void deleteAllNodes();
     void addSet(const SVGIconSet& set, SetNode* parent);
+    int totalSets = 0;
 };
 

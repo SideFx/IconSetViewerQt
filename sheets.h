@@ -3,7 +3,7 @@
 // Purpose:     Details/Empty sheet
 // Author:      Jan Buchholz
 // Created:     2026-12-05
-// Changed:     2026-12-07
+// Changed:     2026-12-10
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -20,16 +20,23 @@
 #include <QClipboard>
 #include <QStandardPaths>
 #include <QFile>
+#include <QPainter>
 #include "models/treeviewmodel.h"
 #include "dialogs.h"
 #include "constants.h"
 
-class EmptySheet : public QWidget {
-    Q_OBJECT
-
+class BorderedSvgWidget : public QSvgWidget {
 public:
-    explicit EmptySheet(QWidget* parent = nullptr) {
-        setAutoFillBackground(true);
+    using QSvgWidget::QSvgWidget;
+
+protected:
+    void paintEvent(QPaintEvent *event) override {
+        QSvgWidget::paintEvent(event);
+
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing, false);
+        painter.setPen(QPen(QColor("#CCCCCC"), 1));
+        painter.drawRect(rect().adjusted(1, 1, -1, -1));
     }
 };
 
@@ -95,9 +102,9 @@ public:
 private:
     QByteArray m_iconSvgData;
     QFont m_font;
-    QSvgWidget* m_svgDisplay;
+    BorderedSvgWidget* m_svgDisplay;
     QListView* m_tagView;
-    QLabel *m_file, *m_size, *m_tags, *m_data, *m_fileData, *m_sizeData;
+    QLabel *m_file, *m_size, *m_tags, *m_data, *m_fileData, *m_sizeData, *m_preview;
     QStringListModel* m_tagModel;
     QTextBrowser* m_svgData;
     QString m_lastFolder;
@@ -109,7 +116,11 @@ private:
         m_font.setWeight(QFont::Light);
         m_font.setPointSize(DEF_POINTSIZE);
         auto* layout = new QVBoxLayout(this);
-        m_svgDisplay = new QSvgWidget(this);
+        m_preview = new QLabel(this);
+        m_preview->setFont(m_font);
+        m_preview->setText("Preview:");
+        layout->addWidget(m_preview);
+        m_svgDisplay = new BorderedSvgWidget(this);
         m_svgDisplay->setMinimumSize(128, 128);
         m_svgDisplay->setMaximumSize(128, 128);
         layout->addWidget(m_svgDisplay);

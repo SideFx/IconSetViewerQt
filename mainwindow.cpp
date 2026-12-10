@@ -3,7 +3,7 @@
 // Purpose:     The main window
 // Author:      Jan Buchholz
 // Created:     2026-12-01
-// Changed:     2026-12-07
+// Changed:     2026-12-10
 /////////////////////////////////////////////////////////////////////////////
 
 #include "mainwindow.h"
@@ -45,7 +45,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->actionSave, &QAction::triggered, this, &MainWindow::onSave);
     connect(ui->actionCopy, &QAction::triggered, this, &MainWindow::onCopy);
     connect(ui->actionHelpAbout, &QAction::triggered, this, &MainWindow::onAbout);
-    connect(m_treeView->selectionModel(), &QItemSelectionModel::currentChanged, this, &MainWindow::onSelectionChanged);
+    connect(m_treeView->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            &MainWindow::onSelectionChanged);
     connect(m_tableView, &QTableView::clicked, this, &MainWindow::onItemSelected);
     loadSettings();
 }
@@ -88,9 +89,7 @@ void MainWindow::createLayout() {
     m_rightToolBar->addSeparator();
     m_rightToolBar->addAction(ui->actionSave);
     m_treeView = new QTreeView(m_leftContainer);
-    m_treeView->setFrameStyle(QStyleOptionFrame::None);
     m_treeView->setRootIsDecorated(true);
-    m_treeView->header()->hide();
     QFont f = m_font;
     f.setWeight(QFont::Light);
     f.setPointSize(DEF_POINTSIZE);
@@ -107,10 +106,8 @@ void MainWindow::createLayout() {
     m_sheets = new QStackedWidget(m_rightContainer);
     rightLayout->addWidget(m_sheets);
     m_detailsSheet = new DetailsSheet(m_font, m_sheets);
-    m_emptySheet = new EmptySheet(m_sheets);
-    m_sheets->addWidget(m_emptySheet);
     m_sheets->addWidget(m_detailsSheet);
-    m_sheets->setCurrentWidget(m_emptySheet);
+    m_sheets->setCurrentWidget(m_detailsSheet);
     m_leftContainer->setLayout(leftLayout);
     m_rightContainer->setLayout(rightLayout);
     QVBoxLayout *centerLayout = new QVBoxLayout(m_centerContainer);
@@ -118,14 +115,34 @@ void MainWindow::createLayout() {
     m_centerToolBar = new QToolBar(m_centerContainer);
     m_centerToolBar->setStyleSheet("QToolBar { border: none; background: transparent; }");
     m_centerToolBar->setFixedHeight(DEF_TB_HEIGHT);
+    QLabel *lblType = new QLabel(m_centerToolBar);
+    lblType->setFont(f);
+    lblType->setText("Type of set: ");
+    m_centerToolBar->addWidget(lblType);
     m_lblType = new QLabel(m_centerToolBar);
     m_lblType->setFont(f);
+    m_lblType->setMinimumWidth(80);
+    m_centerToolBar->addWidget(m_lblType);
+    QWidget* spacer1 = new QWidget(m_centerToolBar);
+    spacer1->setMinimumWidth(10);
+    m_centerToolBar->addWidget(spacer1);
+    QLabel *lblSets = new QLabel(m_centerToolBar);
+    lblSets->setFont(f);
+    lblSets->setText("Number of child iconsets: ");
+    m_centerToolBar->addWidget(lblSets);
+    m_lblSets = new QLabel(m_centerToolBar);
+    m_lblSets->setFont(f);
+    m_lblSets->setMinimumWidth(50);
+    m_centerToolBar->addWidget(m_lblSets);
+    QWidget* spacer2 = new QWidget(m_centerToolBar);
+    spacer2->setMinimumWidth(10);
+    m_centerToolBar->addWidget(spacer2);
+    QLabel *lblNumber = new QLabel(m_centerToolBar);
+    lblNumber->setFont(f);
+    lblNumber->setText("Number of icons: ");
+    m_centerToolBar->addWidget(lblNumber);
     m_lblNumber = new QLabel(m_centerToolBar);
     m_lblNumber->setFont(f);
-    m_centerToolBar->addWidget(m_lblType);
-    QWidget* spacer = new QWidget(m_centerToolBar);
-    spacer->setMinimumWidth(10);
-    m_centerToolBar->addWidget(spacer);
     m_centerToolBar->addWidget(m_lblNumber);
     centerLayout->addWidget(m_centerToolBar);
     m_tableView = new QTableView(m_centerContainer);
@@ -135,7 +152,6 @@ void MainWindow::createLayout() {
     m_tableView->setSelectionBehavior(QAbstractItemView::SelectItems);
     m_tableView->setMouseTracking(true);
     m_tableModel = new TableViewModel(nullptr, DEF_ICONS_PER_ROW, this);
-    m_tableView->setFrameStyle(QStyleOptionFrame::None);
     m_tableView->setModel(m_tableModel);
     m_tableView->setItemDelegate(new IconDelegate(m_tableView));
     m_tableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
@@ -194,14 +210,14 @@ bool MainWindow::checkStatus() {
 }
 
 void MainWindow::onTreeCollapse() {
-    if (m_treeView->model()->rowCount() > 1) {
+    if (m_treeModel->rowCountAbs() > 1) {
         m_treeView->collapseAll();
         setFirstRow();
     }
 }
 
 void MainWindow::onTreeExpand() {
-    if (m_treeView->model()->rowCount() > 1) {
+    if (m_treeModel->rowCountAbs() > 1) {
         m_treeView->expandAll();
         setFirstRow();
     }
@@ -210,7 +226,6 @@ void MainWindow::onTreeExpand() {
 void MainWindow::onSelectionChanged(const QModelIndex& current, const QModelIndex& previous) {
     if (!current.isValid()) return;
     m_detailsSheet->clearData();
-    m_sheets->setCurrentWidget(m_emptySheet);
     loadIconsForItem(current);
 }
 
@@ -283,7 +298,6 @@ void MainWindow::setFirstRow() {
         loadIconsForItem(first);
         m_tableView->clearSelection();
         m_detailsSheet->clearData();
-        m_sheets->setCurrentWidget(m_emptySheet);
     }
 }
 
@@ -328,12 +342,16 @@ void MainWindow::closeEvent(QCloseEvent *e) {
 }
 
 void MainWindow::loadIconsForItem(const QModelIndex &sourceIndex) {
-    TreeViewModel::Node* node = m_treeModel->itemAt(sourceIndex);
+    m_lblType->clear();
+    m_lblNumber->clear();
+    m_lblSets->clear();
+    TreeViewModel::SetNode* node = m_treeModel->itemAt(sourceIndex);
     if (!node) return;
     const TreeViewModel::SetData *set = m_treeModel->iconSetData(node);
     if (!set) return;
-    m_lblType->setText("Type: " + set->type);
-    m_lblNumber->setText("Number of icons: " + QString::number(set->icons.length()));
+    m_lblType->setText(set->type);
+    m_lblNumber->setText(QString::number(set->icons.size()));
+    m_lblSets->setText(QString::number(node->sets.size()));
     m_tableModel->updateData(set);
     m_tableView->resizeRowsToContents();
 }

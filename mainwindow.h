@@ -3,7 +3,7 @@
 // Purpose:     The main window
 // Author:      Jan Buchholz
 // Created:     2026-12-01
-// Changed:     2026-12-07
+// Changed:     2026-12-10
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -62,9 +62,8 @@ private:
     QTableView *m_tableView;
     TreeViewModel *m_treeModel;
     TableViewModel *m_tableModel;
-    QLabel *m_lblType, *m_lblNumber;
+    QLabel *m_lblType, *m_lblNumber, *m_lblSets;
     QStackedWidget *m_sheets;
-    EmptySheet* m_emptySheet;
     DetailsSheet* m_detailsSheet;
     QFont m_font;
     QStatusBar* m_statusBar;

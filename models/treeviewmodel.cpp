@@ -3,7 +3,7 @@
 // Purpose:     Model for treeview
 // Author:      Jan Buchholz
 // Created:     2026-12-02
-// Last update: 2026-12-06
+// Last update: 2026-12-10
 /////////////////////////////////////////////////////////////////////////////
 
 #include "treeviewmodel.h"
@@ -51,6 +51,10 @@ int TreeViewModel::rowCount(const QModelIndex& parent) const {
     return static_cast<int>(s->sets.size());
 }
 
+int TreeViewModel::rowCountAbs() const {
+    return totalSets;
+}
+
 int TreeViewModel::columnCount(const QModelIndex& parent) const {
     return ColumnCount;
 }
@@ -69,12 +73,14 @@ QVariant TreeViewModel::data(const QModelIndex& index, int role) const {
 }
 
 QVariant TreeViewModel::headerData(int section, Qt::Orientation orientation, int role) const {
+    if (orientation != Qt::Horizontal || role != Qt::DisplayRole) return QVariant();
+    if (section == Name) return "Name:";
     return QVariant();
 }
 
-TreeViewModel::Node* TreeViewModel::itemAt(const QModelIndex& index) const {
+TreeViewModel::SetNode* TreeViewModel::itemAt(const QModelIndex& index) const {
     if (!index.isValid()) return nullptr;
-    return static_cast<Node*>(index.internalPointer());
+    return static_cast<SetNode*>(index.internalPointer());
 }
 
 const std::vector<TreeViewModel::SetNode*>* TreeViewModel::rootNodes() const {
@@ -105,6 +111,7 @@ void TreeViewModel::deleteAllNodes() {
         deleteNodeRecursively(rootNode);
     }
     m_sets.clear();
+    totalSets = 0;
 }
 
 void TreeViewModel::addSet(const SVGIconSet& set, SetNode* parent) {
@@ -116,6 +123,7 @@ void TreeViewModel::addSet(const SVGIconSet& set, SetNode* parent) {
     node->data.version = toQString(set.version);
     node->data.type = toQString(set.type);
     node->parent = parent;
+    totalSets++;
     // ---icon data---
     for (const auto &i : set.icons) {
         Icon icon;
