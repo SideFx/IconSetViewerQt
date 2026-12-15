@@ -3,7 +3,7 @@
 // Purpose:     Details/Empty sheet
 // Author:      Jan Buchholz
 // Created:     2026-12-05
-// Changed:     2026-12-10
+// Changed:     2026-12-15
 /////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -21,6 +21,7 @@
 #include <QStandardPaths>
 #include <QFile>
 #include <QPainter>
+#include <QFileInfo>
 #include "models/treeviewmodel.h"
 #include "dialogs.h"
 #include "constants.h"
@@ -35,7 +36,7 @@ protected:
 
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing, false);
-        painter.setPen(QPen(QColor("#CCCCCC"), 1));
+        painter.setPen(QPen(QColor(0xCCCCCC), 1));
         painter.drawRect(rect().adjusted(1, 1, -1, -1));
     }
 };
@@ -78,6 +79,8 @@ public:
             Dialogs dlg;
             QString dest = dlg.showSaveFileDialog(m_lastFolder, m_fileName);
             if (!dest.isEmpty()) {
+                QFileInfo fileInfo(dest);
+                m_lastFolder = fileInfo.path();
                 QFile file(dest);
                 if (!file.open(QIODevice::WriteOnly)) return false;
                 file.write(m_iconSvgData);
