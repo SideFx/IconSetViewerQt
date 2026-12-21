@@ -3,7 +3,7 @@
 // Purpose:     The main window
 // Author:      Jan Buchholz
 // Created:     2026-12-01
-// Changed:     2026-12-10
+// Changed:     2026-12-21
 /////////////////////////////////////////////////////////////////////////////
 
 #include "mainwindow.h"
@@ -219,7 +219,6 @@ void MainWindow::onTreeCollapse() {
 void MainWindow::onTreeExpand() {
     if (m_treeModel->rowCountAbs() > 1) {
         m_treeView->expandAll();
-        setFirstRow();
     }
 }
 
