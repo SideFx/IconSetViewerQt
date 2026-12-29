@@ -6,11 +6,11 @@ On Windows/MSYS2, creating a deployment bundle is as simple as adding a custom b
 
 **Command:** bash
 
-**Arguments:** %{sourceDir}/msys2_clangarm64_deploy.sh %{buildDir}/MarkdownEditorQt.exe
+**Arguments:** %{sourceDir}/msys2_clangarm64_deploy.sh %{buildDir}/IconSetViewerQt.exe
 
 or
 
-**Arguments:** %{sourceDir}/msys2_ucrt64_deploy.sh %{buildDir}/MarkdownEditorQt.exe
+**Arguments:** %{sourceDir}/msys2_ucrt64_deploy.sh %{buildDir}/IconSetViewerQt.exe
 
 **Working directory:** %{buildDir}
 
